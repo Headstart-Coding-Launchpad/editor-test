@@ -1,0 +1,1 @@
+import{n as r}from"./sessionKey-DjyX432x.js";function s(n,t=""){const o=`${window.location.origin}${window.location.pathname}#/lesson/${n}`,e=r(t);return{join:e?`${o}?t=${e}`:o,solo:`${o}?solo=true`,teacher:`${o}?teacher=true`,preview:`${o}?preview=true`}}export{s as g};

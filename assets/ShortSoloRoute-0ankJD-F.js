@@ -1,0 +1,1 @@
+import{aN as e,Y as t,N as s}from"./main-C1PmDP7e.js";import"./modulepreload-polyfill-B5Qt9EMX.js";function n(){const{lessonId:o}=e();return t.jsx(s,{to:`/lesson/${encodeURIComponent(o)}?solo=true`,replace:!0})}export{n as default};

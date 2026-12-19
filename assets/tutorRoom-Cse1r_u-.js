@@ -1,0 +1,1 @@
+import{n}from"./sessionKey-DjyX432x.js";const r="rooms";function t(s){return`${r}/${n(s)}`}function i(s){return!s||typeof s.lessonId!="string"||!s.lessonId?null:{lessonId:s.lessonId,sessionKey:typeof s.sessionKey=="string"?s.sessionKey:s.lessonId}}function m(s,o){return`/lesson/${o.lessonId}?t=${n(s)}`}export{t as a,i as n,m as r};

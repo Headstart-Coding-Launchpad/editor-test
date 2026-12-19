@@ -1,0 +1,1 @@
+const s="~",o="ryan",r=/^[a-z0-9]{2,20}$/;function c(t){const n=String(t??"").trim().toLowerCase();return r.test(n)?n:""}function a(t,n){const e=c(n);return e&&e!==o&&t?`${t}${s}${e}`:t}function i(t){const n=String(t??""),e=n.indexOf(s);return e<0?n:n.slice(0,e)}export{i as l,c as n,a as s};

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- A classroom app for children: no page (lessons, /share links) belongs in search results (Hub #223). -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Head Start Coding - LaunchPad</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/rocket-icon-CRE-js_k.svg" />
+    <script>
+      // Move query params from the real URL into the hash so HashRouter can read them.
+      // e.g. /headstart-repl/?teacher=true  →  /headstart-repl/#/?teacher=true
+      ;(function () {
+        var search = window.location.search
+        if (search && !window.location.hash) {
+          window.location.replace(window.location.pathname + '#/?' + search.slice(1))
+        }
+      })()
+    </script>
+    <script type="module" crossorigin src="/assets/main-C1PmDP7e.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-1Q2a8gQT.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
