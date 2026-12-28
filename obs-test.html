@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OBS link test</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { color: #5b21b6; font-size: 1.5rem; }
+  input, button { font: inherit; padding: .6rem 1rem; border-radius: .5rem; border: 1px solid #bbb; }
+  button { background: #5b21b6; color: #fff; border: 0; cursor: pointer; margin: .3rem .3rem .3rem 0; }
+  button:disabled { background: #bbb; cursor: default; }
+  #state { font-size: 1.3rem; font-weight: 700; margin: 1rem 0; }
+  #log { background: #f4f4f6; padding: .8rem; border-radius: .5rem; white-space: pre-wrap; font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>OBS link test</h1>
+<p>Open OBS first. Paste the WebSocket password from <b>Tools → WebSocket Server Settings → Show Connect Info</b>. It stays on this PC and is not saved.</p>
+<p><input id="pw" type="password" placeholder="OBS password" autocomplete="off"> <button id="connect">Connect</button></p>
+<p><button id="start" disabled>Start recording</button><button id="stop" disabled>Stop recording</button></p>
+<div id="state">Not connected</div>
+<div id="log"></div>
+<script>
+const $ = (id) => document.getElementById(id)
+let ws
+const log = (text) => { $('log').textContent += new Date().toLocaleTimeString() + '  ' + text + '\n' }
+const state = (text) => { $('state').textContent = text }
+const ready = (on) => { $('start').disabled = $('stop').disabled = !on }
+async function sha(text) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return btoa(String.fromCharCode(...new Uint8Array(hash)))
+}
+const send = (op, d) => ws.send(JSON.stringify({ op, d }))
+const request = (requestType) => send(6, { requestType, requestId: requestType })
+
+$('connect').onclick = () => {
+  if (ws) ws.close()
+  ready(false)
+  state('Connecting…')
+  const socket = (ws = new WebSocket('ws://127.0.0.1:4455'))
+  socket.onmessage = async (event) => {
+    const { op, d } = JSON.parse(event.data)
+    if (op === 0) {
+      const identify = { rpcVersion: 1 }
+      if (d.authentication) {
+        const secret = await sha($('pw').value + d.authentication.salt)
+        identify.authentication = await sha(secret + d.authentication.challenge)
+      }
+      send(1, identify)
+    } else if (op === 2) {
+      state('Connected to OBS ✅')
+      log('Connected')
+      ready(true)
+    } else if (op === 5 && d.eventType === 'RecordStateChanged') {
+      log('OBS says: ' + d.eventData.outputState.replace('OBS_WEBSOCKET_OUTPUT_', ''))
+      if (d.eventData.outputState === 'OBS_WEBSOCKET_OUTPUT_STARTED') state('OBS recording 🔴')
+      if (d.eventData.outputState === 'OBS_WEBSOCKET_OUTPUT_STOPPED') state('Stopped. Saved: ' + (d.eventData.outputPath || 'in your OBS folder') + ' ✅')
+    } else if (op === 7 && !d.requestStatus.result) {
+      log(d.requestType + ' failed: ' + (d.requestStatus.comment || d.requestStatus.code))
+    }
+  }
+  socket.onclose = (event) => {
+    if (socket !== ws) return
+    ready(false)
+    if (event.code === 4009) state('Wrong password ❌')
+    else state('Not connected ❌ Is OBS open, with the WebSocket server on?')
+    log('Closed (' + event.code + ')')
+  }
+}
+$('start').onclick = () => request('StartRecord')
+$('stop').onclick = () => request('StopRecord')
+</script>
+</body>
+</html>
